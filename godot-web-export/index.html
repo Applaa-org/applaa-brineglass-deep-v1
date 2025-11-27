@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brineglass Deep - HTML5 Preview</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #0a0a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 1024px;
+            height: 768px;
+            border: 3px solid #2a4d69;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(42, 77, 105, 0.5);
+        }
+        
+        #gameCanvas {
+            background: linear-gradient(180deg, #001a33 0%, #003366 50%, #004080 100%);
+            border-radius: 7px;
+            display: block;
+        }
+        
+        #ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .ui-label {
+            position: absolute;
+            color: #e0f7fa;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            padding: 5px 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+        }
+        
+        #scoreLabel {
+            top: 20px;
+            left: 20px;
+        }
+        
+        #healthLabel {
+            top: 50px;
+            left: 20px;
+        }
+        
+        #crystalLabel {
+            top: 80px;
+            left: 20px;
+        }
+        
+        #startScreen, #victoryScreen, #defeatScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 10, 20, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #e0f7fa;
+            pointer-events: all;
+        }
+        
+        .screen-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6, #03a9f4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .instructions {
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            max-width: 500px;
+        }
+        
+        .game-button {
+            background: linear-gradient(45deg, #1976d2, #1565c0);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(25, 118, 210, 0.3);
+        }
+        
+        .game-button:hover {
+            background: linear-gradient(45deg, #1565c0, #0d47a1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(25, 118, 210, 0.4);
+        }
+        
+        .game-button:active {
+            transform: translateY(0);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 8s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(10px) translateX(-10px); }
+            75% { transform: translateY(-10px) translateX(5px); }
+        }
+        
+        .crystal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, #81d4fa, #4fc3f7, #29b6f6);
+            transform: rotate(45deg);
+            box-shadow: 0 0 15px rgba(129, 212, 250, 0.8);
+            animation: glow 2s infinite ease-in-out;
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(129, 212, 250, 0.8); }
+            50% { box-shadow: 0 0 25px rgba(129, 212, 250, 1); }
+        }
+        
+        .creature {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, rgba(100, 200, 255, 0.8), rgba(50, 150, 200, 0.4));
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(100, 200, 255, 0.6);
+        }
+        
+        .hazard {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, rgba(255, 100, 50, 0.8), rgba(200, 50, 0, 0.4));
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(255, 100, 50, 0.6);
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .temple {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #9c27b0, #673ab7, #3f51b5);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(156, 39, 176, 0.8);
+            animation: templeGlow 3s infinite ease-in-out;
+        }
+        
+        @keyframes templeGlow {
+            0%, 100% { box-shadow: 0 0 30px rgba(156, 39, 176, 0.8); }
+            50% { box-shadow: 0 0 50px rgba(156, 39, 176, 1); }
+        }
+        
+        .subcraft {
+            position: absolute;
+            width: 40px;
+            height: 20px;
+            background: linear-gradient(90deg, #37474f, #455a64, #546e7a);
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(69, 90, 100, 0.6);
+        }
+        
+        .light-beam {
+            position: absolute;
+            width: 100px;
+            height: 40px;
+            background: linear-gradient(90deg, rgba(255, 255, 200, 0.3), transparent);
+            border-radius: 20px;
+            pointer-events: none;
+        }
+        
+        .sonar-pulse {
+            position: absolute;
+            border: 2px solid rgba(100, 200, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sonarExpand 1s ease-out forwards;
+        }
+        
+        @keyframes sonarExpand {
+            0% {
+                width: 20px;
+                height: 20px;
+                opacity: 1;
+            }
+            100% {
+                width: 200px;
+                height: 200px;
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="1024" height="768"></canvas>
+        
+        <div id="ui">
+            <div id="scoreLabel" class="ui-label">Score: 0</div>
+            <div id="healthLabel" class="ui-label">Health: 100</div>
+            <div id="crystalLabel" class="ui-label">Crystals: 0/50</div>
+        </div>
+        
+        <div id="startScreen">
+            <h1 class="screen-title">Brineglass Deep</h1>
+            <div class="instructions">
+                <p><strong>How to Play:</strong></p>
+                <p>W/A/S/D - Move Subcraft</p>
+                <p>Space - Toggle Light Beam</p>
+                <p>Left Mouse - Sonar Ping</p>
+                <p>Collect 50 crystal shards and reach the sunken temple!</p>
+                <p>Avoid pressure vents and dangerous creatures.</p>
+            </div>
+            <button class="game-button" onclick="startGame()">Start Game</button>
+            <button class="game-button" onclick="closeGame()">Close</button>
+        </div>
+        
+        <div id="victoryScreen" class="hidden">
+            <h1 class="screen-title">Victory!</h1>
+            <div class="instructions">
+                <p id="finalScore">Final Score: 0</p>
+                <p id="finalCrystals">Crystals Collected: 0</p>
+            </div>
+            <button class="game-button" onclick="restartGame()">Restart Level</button>
+            <button class="game-button" onclick="mainMenu()">Main Menu</button>
+            <button class="game-button" onclick="closeGame()">Close</button>
+        </div>
+        
+        <div id="defeatScreen" class="hidden">
+            <h1 class="screen-title">Defeat</h1>
+            <div class="instructions">
+                <p id="defeatScore">Final Score: 0</p>
+                <p id="defeatCrystals">Crystals Collected: 0</p>
+            </div>
+            <button class="game-button" onclick="restartGame()">Restart Level</button>
+            <button class="game-button" onclick="mainMenu()">Main Menu</button>
+            <button class="game-button" onclick="closeGame()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Game state
+        let gameState = 'menu';
+        let score = 0;
+        let health = 100;
+        let crystals = 0;
+        let subcraft = { x: 512, y: 384, vx: 0, vy: 0, lightOn: true };
+        let keys = {};
+        let gameObjects = [];
+        let particles = [];
+        
+        // Initialize game objects
+        function initializeGame() {
+            gameObjects = [
+                { type: 'crystal', x: 200, y: 400, collected: false },
+                { type: 'crystal', x: 400, y: 300, collected: false },
+                { type: 'crystal', x: 700, y: 400, collected: false },
+                { type: 'creature', x: 300, y: 200, vx: 1, vy: 0.5 },
+                { type: 'hazard', x: 600, y: 500 },
+                { type: 'temple', x: 900, y: 300 }
+            ];
+            
+            // Add background bubbles
+            for (let i = 0; i < 10; i++) {
+                particles.push({
+                    type: 'bubble',
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 10 + 5,
+                    speed: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+        
+        // Input handling
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            
+            if (e.key === ' ' && gameState === 'playing') {
+                e.preventDefault();
+                subcraft.lightOn = !subcraft.lightOn;
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+        
+        canvas.addEventListener('click', (e) => {
+            if (gameState === 'playing') {
+                createSonarPulse(subcraft.x, subcraft.y);
+            }
+        });
+        
+        function createSonarPulse(x, y) {
+            const pulse = document.createElement('div');
+            pulse.className = 'sonar-pulse';
+            pulse.style.left = (x - 10) + 'px';
+            pulse.style.top = (y - 10) + 'px';
+            document.getElementById('gameContainer').appendChild(pulse);
+            
+            setTimeout(() => pulse.remove(), 1000);
+        }
+        
+        // Game functions
+        function startGame() {
+            gameState = 'playing';
+            score = 0;
+            health = 100;
+            crystals = 0;
+            subcraft = { x: 512, y: 384, vx: 0, vy: 0, lightOn: true };
+            initializeGame();
+            updateUI();
+            document.getElementById('startScreen').classList.add('hidden');
+            gameLoop();
+        }
+        
+        function restartGame() {
+            document.getElementById('victoryScreen').classList.add('hidden');
+            document.getElementById('defeatScreen').classList.add('hidden');
+            startGame();
+        }
+        
+        function mainMenu() {
+            gameState = 'menu';
+            document.getElementById('victoryScreen').classList.add('hidden');
+            document.getElementById('defeatScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+        
+        function closeGame() {
+            // In a real implementation, this would close the game
+            alert('Game would close here. In Godot, this calls get_tree().quit()');
+        }
+        
+        function updateUI() {
+            document.getElementById('scoreLabel').textContent = `Score: ${score}`;
+            document.getElementById('healthLabel').textContent = `Health: ${health}`;
+            document.getElementById('crystalLabel').textContent = `Crystals: ${crystals}/50`;
+            
+            // Update health color
+            const healthLabel = document.getElementById('healthLabel');
+            if (health <= 30) {
+                healthLabel.style.color = '#ff5252';
+            } else if (health <= 60) {
+                healthLabel.style.color = '#ffeb3b';
+            } else {
+                healthLabel.style.color = '#4caf50';
+            }
+        }
+        
+        function checkVictory() {
+            if (crystals >= 50) {
+                const temple = gameObjects.find(obj => obj.type === 'temple');
+                const dist = Math.hypot(subcraft.x - temple.x, subcraft.y - temple.y);
+                if (dist < 50) {
+                    victory();
+                }
+            }
+        }
+        
+        function victory() {
+            gameState = 'victory';
+            score += 100; // Temple bonus
+            document.getElementById('finalScore').textContent = `Final Score: ${score}`;
+            document.getElementById('finalCrystals').textContent = `Crystals Collected: ${crystals}`;
+            document.getElementById('victoryScreen').classList.remove('hidden');
+        }
+        
+        function defeat() {
+            gameState = 'defeat';
+            document.getElementById('defeatScore').textContent = `Final Score: ${score}`;
+            document.getElementById('defeatCrystals').textContent = `Crystals Collected: ${crystals}`;
+            document.getElementById('defeatScreen').classList.remove('hidden');
+        }
+        
+        function updateGame() {
+            if (gameState !== 'playing') return;
+            
+            // Update subcraft movement
+            if (keys['w']) subcraft.vy -= 0.5;
+            if (keys['s']) subcraft.vy += 0.5;
+            if (keys['a']) subcraft.vx -= 0.5;
+            if (keys['d']) subcraft.vx += 0.5;
+            
+            // Apply water resistance
+            subcraft.vx *= 0.95;
+            subcraft.vy *= 0.95;
+            
+            // Update position
+            subcraft.x += subcraft.vx;
+            subcraft.y += subcraft.vy;
+            
+            // Keep subcraft in bounds
+            subcraft.x = Math.max(20, Math.min(canvas.width - 20, subcraft.x));
+            subcraft.y = Math.max(20, Math.min(canvas.height - 20, subcraft.y));
+            
+            // Update creatures
+            gameObjects.forEach(obj => {
+                if (obj.type === 'creature') {
+                    obj.x += obj.vx;
+                    obj.y += obj.vy;
+                    
+                    // Bounce off walls
+                    if (obj.x <= 20 || obj.x >= canvas.width - 20) obj.vx *= -1;
+                    if (obj.y <= 20 || obj.y >= canvas.height - 20) obj.vy *= -1;
+                    
+                    // Check collision with subcraft
+                    const dist = Math.hypot(subcraft.x - obj.x, subcraft.y - obj.y);
+                    if (dist < 30) {
+                        health -= 1;
+                        updateUI();
+                        if (health <= 0) {
+                            defeat();
+                        }
+                    }
+                }
+            });
+            
+            // Check crystal collection
+            gameObjects.forEach(obj => {
+                if (obj.type === 'crystal' && !obj.collected) {
+                    const dist = Math.hypot(subcraft.x - obj.x, subcraft.y - obj.y);
+                    if (dist < 25) {
+                        obj.collected = true;
+                        crystals++;
+                        score += 10;
+                        updateUI();
+                        checkVictory();
+                    }
+                }
+            });
+            
+            // Check hazard collision
+            gameObjects.forEach(obj => {
+                if (obj.type === 'hazard') {
+                    const dist = Math.hypot(subcraft.x - obj.x, subcraft.y - obj.y);
+                    if (dist < 40) {
+                        health -= 0.5;
+                        updateUI();
+                        if (health <= 0) {
+                            defeat();
+                        }
+                    }
+                }
+            });
+            
+            // Update particles
+            particles.forEach(particle => {
+                if (particle.type === 'bubble') {
+                    particle.y -= particle.speed;
+                    if (particle.y < -20) {
+                        particle.y = canvas.height + 20;
+                        particle.x = Math.random() * canvas.width;
+                    }
+                }
+            });
+        }
+        
+        function renderGame() {
+            // Clear canvas
+            ctx.fillStyle = 'rgba(0, 26, 51, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw particles
+            particles.forEach(particle => {
+                if (particle.type === 'bubble') {
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+                    ctx.fill();
+                }
+            });
+            
+            // Draw game objects
+            gameObjects.forEach(obj => {
+                if (obj.type === 'crystal' && !obj.collected) {
+                    ctx.save();
+                    ctx.translate(obj.x, obj.y);
+                    ctx.rotate(Date.now() * 0.001);
+                    ctx.fillStyle = '#4fc3f7';
+                    ctx.fillRect(-10, -10, 20, 20);
+                    ctx.restore();
+                } else if (obj.type === 'creature') {
+                    ctx.beginPath();
+                    ctx.arc(obj.x, obj.y, 15, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(100, 200, 255, 0.8)';
+                    ctx.fill();
+                } else if (obj.type === 'hazard') {
+                    ctx.fillStyle = 'rgba(255, 100, 50, 0.8)';
+                    ctx.fillRect(obj.x - 30, obj.y - 30, 60, 60);
+                } else if (obj.type === 'temple') {
+                    ctx.fillStyle = crystals >= 50 ? '#9c27b0' : '#666';
+                    ctx.fillRect(obj.x - 40, obj.y - 40, 80, 80);
+                }
+            });
+            
+            // Draw subcraft
+            ctx.save();
+            ctx.translate(subcraft.x, subcraft.y);
+            ctx.rotate(Math.atan2(subcraft.vy, subcraft.vx));
+            ctx.fillStyle = '#546e7a';
+            ctx.fillRect(-20, -10, 40, 20);
+            
+            // Draw light beam
+            if (subcraft.lightOn) {
+                ctx.fillStyle = 'rgba(255, 255, 200, 0.3)';
+                ctx.beginPath();
+                ctx.moveTo(20, 0);
+                ctx.lineTo(120, -20);
+                ctx.lineTo(120, 20);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+        
+        function gameLoop() {
+            if (gameState === 'playing') {
+                updateGame();
+                renderGame();
+                requestAnimationFrame(gameLoop);
+            }
+        }
+        
+        // Initialize
+        initializeGame();
+    </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+  "game": {
+    "name": "Brineglass Deep",
+    "type": "2D",
+    "genre": "exploration-crafting",
+    "description": "Underwater exploration game with crystalline ocean biome, modular subcrafts, and dynamic light refraction"
+  },
+  "settings": {
+    "window": {"width": 1024, "height": 768},
+    "physics": {"gravity": 200, "water_resistance": 0.95}
+  },
+  "player": {
+    "name": "Subcraft",
+    "health": 100,
+    "speed": 150,
+    "abilities": ["move", "harvest", "light_beam", "sonar_ping"]
+  },
+  "entities": {
+    "creatures": [
+      {
+        "name": "CrystalJelly",
+        "health": 30,
+        "speed": 50,
+        "behavior": "react_to_light",
+        "value": 20
+      },
+      {
+        "name": "BrineShark",
+        "health": 80,
+        "speed": 120,
+        "behavior": "react_to_vibration",
+        "damage": 25
+      }
+    ],
+    "collectibles": [
+      {
+        "name": "CrystalShard",
+        "value": 10,
+        "type": "crafting_material"
+      },
+      {
+        "name": "LuminCoral",
+        "value": 15,
+        "type": "light_source"
+      }
+    ],
+    "hazards": [
+      {
+        "name": "PressureVents",
+        "damage": 15,
+        "type": "environmental"
+      },
+      {
+        "name": "DarkDepths",
+        "damage": 5,
+        "type": "zone"
+      }
+    ]
+  },
+  "levels": [
+    {
+      "name": "CrystalReef",
+      "background": "underwater_crystal",
+      "obstacles": ["crystal_formation", "pressure_vents"],
+      "goal": "reach_sunken_temple"
+    }
+  ],
+  "logic": {
+    "winCondition": "collect_50_crystals_and_reach_temple",
+    "loseCondition": "health_zero",
+    "scoring": {
+      "pointsPerCrystal": 10,
+      "pointsPerCreature": 20,
+      "templeBonus": 100
+    }
+  }
+}

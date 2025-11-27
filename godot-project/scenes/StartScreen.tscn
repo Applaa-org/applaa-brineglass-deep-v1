@@ -1,0 +1,86 @@
+[gd_scene load_steps=3 format=3 uid="uid://bvxqy8n7h2kqr"]
+
+[ext_resource type="Script" path="res://scripts/StartScreen.gd" id="1"]
+
+[sub_resource type="Theme" id="Theme_1"]
+Button/colors/font_color = Color(0.9, 0.95, 1, 1)
+Button/colors/font_hover_color = Color(0.7, 0.9, 1, 1)
+Button/colors/font_pressed_color = Color(0.5, 0.7, 0.9, 1)
+Button/constants/h_separation = 20
+Button/constants/v_separation = 10
+Label/colors/font_color = Color(0.9, 0.95, 1, 1)
+Label/colors/font_shadow_color = Color(0, 0.2, 0.4, 0.5)
+Label/constants/shadow_offset_x = 2
+Label/constants/shadow_offset_y = 2
+
+[node name="StartScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.05, 0.15, 1)
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -200.0
+offset_right = 250.0
+offset_bottom = 200.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -150.0
+offset_right = 200.0
+offset_bottom = 150.0
+theme = SubResource("Theme_1")
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "Brineglass Deep"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "Underwater Crystal Exploration"
+horizontal_alignment = 1
+
+[node name="Instructions" type="RichTextLabel" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "[center]How to Play:
+W/A/S/D - Move Subcraft
+Space - Toggle Light Beam
+Left Mouse - Sonar Ping
+
+Collect 50 crystal shards
+and reach the sunken temple!
+Avoid pressure vents and dangerous creatures.[/center]"
+fit_content = true
+
+[node name="StartButton" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+text = "Start Game"
+
+[node name="CloseButton" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+text = "Close"
